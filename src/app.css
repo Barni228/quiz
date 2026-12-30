@@ -1,7 +1,11 @@
-/* --bg is the block color, --ink is everything drawn on it */
+/*
+ * --bg is the block color, --ink is everything drawn on it.
+ * --red is only for use on top of --ink: red is hard to see on most of the blocks.
+ */
 :root {
   --bg: #17130a;
   --ink: #fff;
+  --red: #d3001b;
   --safe-l: max(18px, env(safe-area-inset-left));
   --safe-r: max(18px, env(safe-area-inset-right));
 }
@@ -9,18 +13,22 @@
 [data-group="letters"] {
   --bg: #f6c515;
   --ink: #17130a;
+  --red: #ff4a3d;
 }
 [data-group="months"] {
   --bg: #f2674a;
   --ink: #1c0a05;
+  --red: #ff4a3d;
 }
 [data-group="morse"] {
   --bg: #2340d6;
   --ink: #fff;
+  --red: #d3001b;
 }
 [data-group="major"] {
   --bg: #561d59;
   --ink: #fff;
+  --red: #d3001b;
 }
 
 *,

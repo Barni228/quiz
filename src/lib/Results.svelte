@@ -8,15 +8,16 @@
   const total = $derived(round.questions.length);
   const accuracy = $derived(Math.round((round.score / total) * 100));
   const missed = $derived(round.answered.filter((a) => !a.correct));
+  const late = $derived(seconds > round.quiz.target);
 </script>
 
 <section>
-  <h1>{accuracy}%</h1>
+  <h1 class={{ imperfect: late || missed.length > 0 }}>{accuracy}%</h1>
 
   <dl>
     <div>
       <dt>Time</dt>
-      <dd><b class={{ miss: seconds > round.quiz.target }}>{seconds}s</b> of {round.quiz.target}s</dd>
+      <dd><b class={{ miss: late }}>{seconds}s</b> of {round.quiz.target}s</dd>
     </div>
     <div>
       <dt>Correct</dt>
@@ -55,6 +56,12 @@
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1;
+  }
+
+  .imperfect {
+    padding: 0.14em 0.16em;
+    background: var(--ink);
+    color: var(--red);
   }
 
   dl {
