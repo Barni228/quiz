@@ -2,7 +2,7 @@
   import Fact from "./Fact.svelte";
   import Glyphs from "./Glyphs.svelte";
   import Pad from "./Pad.svelte";
-  import type { PadKind, Quiz } from "./quizzes";
+  import { quizzes, type PadKind, type Quiz } from "./quizzes";
   import Results from "./Results.svelte";
   import { Round } from "./round.svelte";
 
@@ -10,8 +10,8 @@
 
   const BIGGER = "bg=+2>.";
   const SMALLER = "sl-_1<,";
-  // A last tap or Enter meant for the quiz must not restart it
-  const RESTART_DELAY = 500;
+  // A last tap or key meant for the quiz must not press a button on the results
+  const RESULTS_DELAY = 500;
 
   // svelte-ignore state_referenced_locally (App makes a new Play for each quiz)
   let round = $state.raw(new Round(quiz));
@@ -19,6 +19,7 @@
   let finishedAt = 0;
 
   const seconds = $derived(round.secondsAt(now));
+  const next = $derived(quizzes[quizzes.indexOf(quiz) + 1]);
   const last = $derived(round.answered.at(-1));
   // Dashes are wide, so Morse needs a bit more room than its length suggests
   const promptLength = $derived.by(() => {
@@ -36,10 +37,17 @@
     if (!round.current) finishedAt = performance.now();
   }
 
+  const tooSoon = () => performance.now() - finishedAt < RESULTS_DELAY;
+
   function again() {
-    if (performance.now() - finishedAt < RESTART_DELAY) return;
+    if (tooSoon()) return;
     round = new Round(quiz);
     now = performance.now();
+  }
+
+  function toNext() {
+    // replace, so going back still leads to the menu
+    if (next && !tooSoon()) location.replace(`#${next.id}`);
   }
 
   function toMenu(e?: Event) {
@@ -71,7 +79,9 @@
     if (e.key === "Enter" && (e.target as Element).closest("a, button")) return;
 
     if (!round.current) {
-      if (e.key === "Enter" && !e.repeat) again();
+      if (e.repeat) return;
+      if (e.key === "Enter") again();
+      else if (e.key.toLowerCase() === "n") toNext();
       return;
     }
 
@@ -87,7 +97,8 @@
 
 <main class={{ over: !round.current }}>
   <header>
-    <a href="#menu" onclick={toMenu}>Quizzes</a>
+    <a href="#menu" onclick={toMenu} aria-keyshortcuts="Escape">Quizzes</a>
+    <kbd aria-hidden="true">Esc</kbd>
     {#if round.current}
       <span>{round.answered.length + 1} of {round.questions.length}</span>
       <b>{seconds}s</b>
@@ -117,7 +128,7 @@
 
     <div class="keys"><Pad {quiz} onpress={(key) => press(key, true)} /></div>
   {:else}
-    <Results {round} {seconds} onagain={again} />
+    <Results {round} {seconds} onagain={again} onnext={next && toNext} />
   {/if}
 </main>
 

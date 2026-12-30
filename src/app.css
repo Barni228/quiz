@@ -65,6 +65,25 @@ button {
   outline-offset: -5px;
 }
 
+/* keyboard shortcuts, shown only on computers */
+kbd {
+  display: none;
+  min-width: 1.7em;
+  padding: 0.1em 0.4em;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.75em;
+  line-height: 1.3;
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  kbd {
+    display: inline-block;
+  }
+}
+
 /* marks a miss: the block's colors, swapped */
 .miss {
   background: var(--ink);

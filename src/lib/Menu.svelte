@@ -1,13 +1,23 @@
 <script lang="ts">
-  import { quizzes } from "./quizzes";
+  import { ALPHABET, quizzes } from "./quizzes";
+
+  // a opens the first quiz, b the second, and so on
+  function onkeydown(e: KeyboardEvent) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const quiz = quizzes[ALPHABET.indexOf(e.key.toLowerCase())];
+    if (quiz) location.hash = quiz.id;
+  }
 </script>
+
+<svelte:window {onkeydown} />
 
 <main>
   <h1>Quizzes</h1>
   <ul>
-    {#each quizzes as quiz (quiz.id)}
+    {#each quizzes as quiz, i (quiz.id)}
       <li data-group={quiz.group}>
-        <a href="#{quiz.id}">
+        <a href="#{quiz.id}" aria-keyshortcuts={ALPHABET[i]}>
+          <kbd aria-hidden="true">{ALPHABET[i]}</kbd>
           <span>{quiz.name}</span>
           <small>{quiz.target}s</small>
         </a>
@@ -58,7 +68,6 @@
     flex: 1;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 16px;
     padding: 0 var(--safe-r) 0 var(--safe-l);
     font-size: clamp(18px, 3.2dvh, 32px);
@@ -79,6 +88,7 @@
   }
 
   small {
+    margin-left: auto;
     font-size: 0.8em;
     font-variant-numeric: tabular-nums;
   }

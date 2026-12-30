@@ -2,8 +2,15 @@
   import Fact from "./Fact.svelte";
   import type { Round } from "./round.svelte";
 
-  let { round, seconds, onagain }: { round: Round; seconds: number; onagain: () => void } =
-    $props();
+  interface Props {
+    round: Round;
+    seconds: number;
+    onagain: () => void;
+    /** Left out after the last quiz. */
+    onnext?: () => void;
+  }
+
+  let { round, seconds, onagain, onnext }: Props = $props();
 
   const total = $derived(round.questions.length);
   const accuracy = $derived(Math.round((round.score / total) * 100));
@@ -34,7 +41,16 @@
     </ul>
   {/if}
 
-  <button type="button" onclick={onagain}>Go again</button>
+  <div class="actions">
+    <button type="button" onclick={onagain} aria-keyshortcuts="Enter">
+      Go again <kbd aria-hidden="true">Enter</kbd>
+    </button>
+    {#if onnext}
+      <button type="button" onclick={onnext} aria-keyshortcuts="n">
+        Next <kbd aria-hidden="true">n</kbd>
+      </button>
+    {/if}
+  </div>
 </section>
 
 <style>
@@ -102,7 +118,17 @@
     font-weight: 750;
   }
 
+  .actions {
+    display: flex;
+    gap: 12px;
+  }
+
   button {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     min-height: 60px;
     border: 0;
     background: var(--ink);
