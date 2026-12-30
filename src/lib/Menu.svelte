@@ -29,7 +29,6 @@
     padding: 20px var(--safe-r) 14px var(--safe-l);
     font-size: clamp(28px, 5dvh, 48px);
     font-weight: 800;
-    font-stretch: 112%;
     line-height: 1.1;
   }
 

@@ -20,10 +20,10 @@
 
   const seconds = $derived(round.secondsAt(now));
   const last = $derived(round.answered.at(-1));
-  // Dots are narrow, so Morse needs less room than its length suggests
+  // Dashes are wide, so Morse needs a bit more room than its length suggests
   const promptLength = $derived.by(() => {
     const prompt = round.current?.prompt ?? "";
-    return /^[.-]+$/.test(prompt) ? prompt.length * 0.85 : prompt.length;
+    return /^[.-]+$/.test(prompt) ? prompt.length * 1.1 : prompt.length;
   });
 
   $effect(() => {
@@ -188,10 +188,8 @@
   }
 
   .prompt span {
-    font-size: min(70cqh, 420px, calc(88cqw / (var(--length) * 0.78 + 0.25)));
-    font-weight: 850;
-    font-stretch: 125%;
-    letter-spacing: -0.03em;
+    font-size: min(70cqh, 420px, calc(88cqw / (var(--length) * 0.6 + 0.5)));
+    font-weight: 800;
     line-height: 1;
     white-space: pre;
   }

@@ -52,9 +52,8 @@
   h1 {
     margin: 0;
     font-size: clamp(72px, min(25vw, 28dvh), 190px);
-    font-weight: 850;
-    font-stretch: 125%;
-    letter-spacing: -0.04em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     line-height: 1;
   }
 
