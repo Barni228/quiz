@@ -1,0 +1,65 @@
+/* --bg is the block color, --ink is everything drawn on it */
+:root {
+  --bg: #17130a;
+  --ink: #fff;
+  --safe-l: max(18px, env(safe-area-inset-left));
+  --safe-r: max(18px, env(safe-area-inset-right));
+}
+
+[data-group="letters"] {
+  --bg: #f6c515;
+  --ink: #17130a;
+}
+[data-group="months"] {
+  --bg: #f2674a;
+  --ink: #1c0a05;
+}
+[data-group="morse"] {
+  --bg: #2340d6;
+  --ink: #fff;
+}
+[data-group="major"] {
+  --bg: #561d59;
+  --ink: #fff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    600 16px/1.4 "Archivo Variable",
+    system-ui,
+    sans-serif;
+}
+
+a,
+button {
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -5px;
+}
+
+/* marks a miss: the block's colors, swapped */
+.miss {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 0.1em 0.45em;
+}
