@@ -4,7 +4,7 @@
     "target": "ES2023",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["svelte", "vite/client"],
+    "types": ["svelte", "vite/client", "node"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noEmit": true
