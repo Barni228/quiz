@@ -1,12 +1,14 @@
 import type { Question, Quiz } from "./quizzes";
+import { DIGITS, settings } from "./preferences.svelte";
 
 export interface Answered {
   question: Question;
   correct: boolean;
 }
 
-const MAX_TYPED = 12;
-/** How much of a choice is enough to submit it. */
+/** No answer is longer than the longest number to remember. */
+const MAX_TYPED = DIGITS.max;
+/** How much of a choice is enough to submit it, unless the full name is needed. */
 const CHOICE_LETTERS = 3;
 
 function shuffle<T>(items: T[]): T[] {
@@ -76,9 +78,10 @@ export class Round {
       const choice = this.#findChoice();
       const deadEnd = tapped && this.quiz.tapSubmits && !this.#canBecomeCorrect();
       if (choice) {
+        const typedLetters = this.typed.length;
         this.typed = choice;
         this.#submit();
-        this.#rest = choice.slice(CHOICE_LETTERS).toLowerCase();
+        this.#rest = choice.slice(typedLetters).toLowerCase();
       } else if (this.quiz.submit === "key" || this.#isCorrect() || deadEnd) {
         this.#submit();
       }
@@ -122,8 +125,10 @@ export class Round {
   }
 
   #findChoice(): string | undefined {
-    if (this.typed.length < CHOICE_LETTERS) return;
-    return this.#choicesStartingWith(this.typed)[0];
+    return this.#choicesStartingWith(this.typed).find(
+      (choice) =>
+        this.typed.length >= (settings.fullMonths ? choice.length : CHOICE_LETTERS),
+    );
   }
 
   #isCorrect(): boolean {

@@ -4,15 +4,21 @@
   // a opens the first quiz, b the second, and so on
   function onkeydown(e: KeyboardEvent) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-    const quiz = quizzes[ALPHABET.indexOf(e.key.toLowerCase())];
+    const key = e.key.toLowerCase();
+    const quiz = quizzes[ALPHABET.indexOf(key)];
     if (quiz) location.hash = quiz.id;
+    else if (key === "s") location.hash = "settings";
   }
 </script>
 
 <svelte:window {onkeydown} />
 
 <main>
-  <h1>Quizzes</h1>
+  <header>
+    <h1>Quizzes</h1>
+    <a href="#settings" aria-keyshortcuts="s">Settings</a>
+    <kbd aria-hidden="true">s</kbd>
+  </header>
   <ul>
     {#each quizzes as quiz, i (quiz.id)}
       <li data-group={quiz.group}>
@@ -34,9 +40,22 @@
     padding-top: env(safe-area-inset-top);
   }
 
+  header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px var(--safe-r) 8px var(--safe-l);
+  }
+
+  header a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    text-underline-offset: 4px;
+  }
+
   h1 {
-    margin: 0;
-    padding: 20px var(--safe-r) 14px var(--safe-l);
+    margin: 0 auto 0 0;
     font-size: clamp(28px, 5dvh, 48px);
     font-weight: 800;
     line-height: 1.1;
@@ -64,7 +83,7 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  a {
+  li a {
     flex: 1;
     display: flex;
     align-items: center;
@@ -75,13 +94,13 @@
     text-decoration: none;
   }
 
-  a:active {
+  li a:active {
     background: var(--ink);
     color: var(--bg);
   }
 
   @media (hover: hover) {
-    a:hover {
+    li a:hover {
       background: var(--ink);
       color: var(--bg);
     }

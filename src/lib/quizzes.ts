@@ -1,3 +1,5 @@
+import { DIGITS, settings } from "./preferences.svelte";
+
 export type Group = "letters" | "months" | "morse" | "major";
 export type PadKind = "digits" | "letters" | "compare" | "morse" | "months" | "sounds";
 
@@ -22,7 +24,10 @@ export interface Quiz {
    * "match": keep typing until it is right, or press Enter to give up on it.
    */
   submit: "key" | "match";
-  /** The first 3 letters of any of these submit it, right or wrong. Typing the rest is fine too. */
+  /**
+   * Typing any of these submits it, right or wrong. The first 3 letters are enough,
+   * unless the settings ask for the full name.
+   */
   choices?: string[];
   /** On the pad, a tap that can no longer lead to a right answer is submitted as wrong. */
   tapSubmits?: boolean;
@@ -134,7 +139,7 @@ export const quizzes: Quiz[] = [
     group: "months",
     target: 36,
     pad: "months",
-    hint: "Type the month, 3 letters are enough",
+    hint: "Type the month",
     submit: "match",
     choices: MONTHS,
     questions: () => MONTHS.map((month, i) => ({ prompt: `${i + 1}`, answers: [month] })),
@@ -184,18 +189,22 @@ export const quizzes: Quiz[] = [
       ),
   },
   {
-    id: "remember-8-digits",
-    name: "Remember 8 digits",
+    id: "remember-digits",
+    get name() {
+      return `Remember ${settings.digits} digits`;
+    },
     group: "major",
-    target: 50,
+    // 50 seconds for 8 digits, and in proportion for the rest
+    get target() {
+      return Math.round((50 * settings.digits) / DIGITS.default);
+    },
     pad: "digits",
     hint: "Memorize it, then type it. It hides on your first key",
     submit: "match",
     hidePrompt: true,
     questions: () =>
-      unique(10, () => `${random(10 ** 8)}`.padStart(8, "0")).map((number) => ({
-        prompt: number,
-        answers: [number],
-      })),
+      unique(10, () =>
+        `${random(10 ** settings.digits)}`.padStart(settings.digits, "0"),
+      ).map((number) => ({ prompt: number, answers: [number] })),
   },
 ];

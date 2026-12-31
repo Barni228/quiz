@@ -1,10 +1,13 @@
 <script lang="ts">
   import Fact from "./Fact.svelte";
   import Glyphs from "./Glyphs.svelte";
+  import MenuLink from "./MenuLink.svelte";
   import Pad from "./Pad.svelte";
+  import Prompt from "./Prompt.svelte";
   import { quizzes, type PadKind, type Quiz } from "./quizzes";
   import Results from "./Results.svelte";
   import { Round } from "./round.svelte";
+  import { settings } from "./preferences.svelte";
 
   let { quiz }: { quiz: Quiz } = $props();
 
@@ -22,12 +25,6 @@
   const seconds = $derived(round.secondsAt(now));
   const next = $derived(quizzes[quizzes.indexOf(quiz) + 1]);
   const last = $derived(round.answered.at(-1));
-  // Dashes are wide, so Morse needs a bit more room than its length suggests
-  const promptLength = $derived.by(() => {
-    const prompt = round.current?.prompt ?? "";
-    return /^[.-]+$/.test(prompt) ? prompt.length * 1.1 : prompt.length;
-  });
-
   $effect(() => {
     const timer = setInterval(() => (now = performance.now()), 200);
     return () => clearInterval(timer);
@@ -61,12 +58,6 @@
     if (next && !tooSoon()) location.replace(`#${next.id}`);
   }
 
-  function toMenu(e?: Event) {
-    e?.preventDefault();
-    // replace, so going back from the menu doesn't reopen the quiz
-    location.replace("#");
-  }
-
   /** Turns a typed character into an answer key, or undefined if it means nothing here. */
   function toKey(pad: PadKind, char: string): string | undefined {
     if (char.length !== 1) return;
@@ -92,7 +83,6 @@
       }
       return;
     }
-    if (e.key === "Escape") return toMenu();
     // let a focused link or button handle its own Enter
     if (e.key === "Enter" && (e.target as Element).closest("a, button")) return;
 
@@ -116,11 +106,10 @@
 
 <main class={{ over: !round.current }}>
   <header>
-    <a href="#menu" onclick={toMenu} aria-keyshortcuts="Escape">Quizzes</a>
-    <kbd aria-hidden="true">Esc</kbd>
+    <MenuLink />
     {#if round.current}
       <span>{round.answered.length + 1} of {round.questions.length}</span>
-      <b>{seconds}s</b>
+      {#if !settings.hideClock}<b>{seconds}s</b>{/if}
     {/if}
   </header>
 
@@ -130,27 +119,17 @@
     </div>
 
     <div class="question">
-      <div class="prompt">
-        {#if quiz.pad === "compare"}
-          <span class="pair" style:--length={promptLength}>
-            {#each round.current.prompt.split(" ") as letter, i (i)}
-              {i ? " " : ""}<span>{letter}</span>
-            {/each}
-          </span>
-        {:else}
-          <span style:--length={Math.max(1, promptLength)}>
-            {#if !round.covered}<Glyphs text={round.current.prompt} />{/if}
-          </span>
-        {/if}
-      </div>
+      <Prompt text={round.covered ? "" : round.current.prompt} pair={quiz.pad === "compare"} />
       <p aria-live="polite">
         {#if round.typed}
-          <strong><Glyphs text={round.typed} /></strong>
+          <strong style:--length={round.typed.length}><Glyphs text={round.typed} /></strong>
         {:else if last}
           <span class={{ miss: !last.correct }}><Fact question={last.question} /></span>
         {/if}
       </p>
-      <p class="hint">{quiz.hint}</p>
+      <p class="hint">
+        {quiz.hint}{quiz.choices && !settings.fullMonths ? ", 3 letters are enough" : ""}
+      </p>
     </div>
 
     <div class="keys"><Pad {quiz} onpress={(key) => press(key, true)} /></div>
@@ -184,13 +163,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  header a {
-    display: flex;
-    align-items: center;
-    min-height: 48px;
-    text-underline-offset: 4px;
-  }
-
   header b {
     margin-left: auto;
     font-size: 20px;
@@ -214,30 +186,7 @@
     display: flex;
     flex-direction: column;
     text-align: center;
-  }
-
-  /* the prompt grows to fill whatever room this box has */
-  .prompt {
-    container-type: size;
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    place-items: center;
-  }
-
-  .prompt > span {
-    font-size: min(70cqh, 420px, calc(88cqw / (var(--length) * 0.6 + 0.5)));
-    font-weight: 800;
-    line-height: 1;
-    white-space: pre;
-  }
-
-  /* each letter is centered in its own column, so wide letters don't move the other one */
-  .prompt > .pair {
-    display: grid;
-    grid-template-columns: 1em 1em;
-    gap: 0.3em;
-    justify-items: center;
+    container-type: inline-size;
   }
 
   p {
@@ -249,8 +198,10 @@
     font-weight: 700;
   }
 
+  /* long numbers shrink to fit */
   strong {
-    font-size: 48px;
+    --fit: calc(92cqw / (var(--length) * 0.68));
+    font-size: min(48px, var(--fit));
     font-weight: 800;
     line-height: 1;
   }
@@ -273,7 +224,7 @@
       font-size: 28px;
     }
     strong {
-      font-size: 64px;
+      font-size: min(64px, var(--fit));
     }
   }
 
