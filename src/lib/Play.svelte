@@ -112,9 +112,17 @@
 
     <div class="question">
       <div class="prompt">
-        <span style:--length={Math.max(1, promptLength)}>
-          {#if !round.covered}<Glyphs text={round.current.prompt} />{/if}
-        </span>
+        {#if quiz.pad === "compare"}
+          <span class="pair" style:--length={promptLength}>
+            {#each round.current.prompt.split(" ") as letter, i (i)}
+              {i ? " " : ""}<span>{letter}</span>
+            {/each}
+          </span>
+        {:else}
+          <span style:--length={Math.max(1, promptLength)}>
+            {#if !round.covered}<Glyphs text={round.current.prompt} />{/if}
+          </span>
+        {/if}
       </div>
       <p aria-live="polite">
         {#if round.typed}
@@ -198,11 +206,19 @@
     place-items: center;
   }
 
-  .prompt span {
+  .prompt > span {
     font-size: min(70cqh, 420px, calc(88cqw / (var(--length) * 0.6 + 0.5)));
     font-weight: 800;
     line-height: 1;
     white-space: pre;
+  }
+
+  /* each letter is centered in its own column, so wide letters don't move the other one */
+  .prompt > .pair {
+    display: grid;
+    grid-template-columns: 1em 1em;
+    gap: 0.3em;
+    justify-items: center;
   }
 
   p {
