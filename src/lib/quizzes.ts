@@ -1,4 +1,4 @@
-import { DIGITS, settings } from "./preferences.svelte";
+import { settings } from "./preferences.svelte";
 
 export type Group = "letters" | "months" | "morse" | "major";
 export type PadKind = "digits" | "letters" | "compare" | "morse" | "months" | "sounds";
@@ -196,7 +196,7 @@ export const quizzes: Quiz[] = [
     group: "major",
     // 50 seconds for 8 digits, and in proportion for the rest
     get target() {
-      return Math.round((50 * settings.digits) / DIGITS.default);
+      return Math.round((50 * settings.digits) / 8);
     },
     pad: "digits",
     hint: "Memorize it, then type it. It hides on your first key",

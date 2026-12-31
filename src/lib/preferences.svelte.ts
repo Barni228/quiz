@@ -10,9 +10,9 @@ export const SIZES = {
 export type Size = keyof typeof SIZES;
 
 /** How long the numbers in the memory quiz can be. */
-export const DIGITS = { min: 3, max: 12, default: 8 };
+export const DIGITS = { min: 3, max: 12 };
 
-interface Settings {
+export interface Settings {
   size: Size;
   /** Months need the whole name instead of the first 3 letters. */
   fullMonths: boolean;
@@ -21,6 +21,13 @@ interface Settings {
   /** No clock during a quiz. The results still show the time. */
   hideClock: boolean;
 }
+
+export const DEFAULTS: Readonly<Settings> = {
+  size: "L",
+  fullMonths: false,
+  digits: 8,
+  hideClock: false,
+};
 
 const STORAGE_KEY = "quiz-settings";
 
@@ -31,9 +38,9 @@ function load(): Settings {
   } catch {
     // blocked or damaged storage: use the defaults
   }
-  const digits = Number.isInteger(saved.digits) ? (saved.digits as number) : DIGITS.default;
+  const digits = Number.isInteger(saved.digits) ? (saved.digits as number) : DEFAULTS.digits;
   return {
-    size: Object.keys(SIZES).includes(saved.size as string) ? (saved.size as Size) : "L",
+    size: Object.keys(SIZES).includes(saved.size as string) ? (saved.size as Size) : DEFAULTS.size,
     fullMonths: saved.fullMonths === true,
     digits: Math.min(DIGITS.max, Math.max(DIGITS.min, digits)),
     hideClock: saved.hideClock === true,
