@@ -47,10 +47,13 @@
     lastQuizInput = performance.now();
   }
 
-  function again() {
-    if (tooSoon()) return;
+  function restart() {
     round = new Round(quiz);
     now = performance.now();
+  }
+
+  function again() {
+    if (!tooSoon()) restart();
   }
 
   function toNext() {
@@ -94,6 +97,12 @@
       return;
     }
 
+    if (e.key === "Enter" && e.shiftKey) {
+      e.preventDefault();
+      if (!e.repeat) restart();
+      return;
+    }
+
     const key =
       e.key === "Enter" || e.key === "Backspace" ? e.key : toKey(quiz.pad, e.key);
     if (!key) return;
@@ -109,6 +118,16 @@
     <MenuLink />
     {#if round.current}
       <span>{round.answered.length + 1} of {round.questions.length}</span>
+      <!-- blur, or the next Enter would press it again instead of answering -->
+      <button
+        type="button"
+        aria-keyshortcuts="Shift+Enter"
+        onclick={(e) => {
+          e.currentTarget.blur();
+          restart();
+        }}>Restart</button
+      >
+      <kbd aria-hidden="true">Shift Enter</kbd>
       {#if !settings.hideClock}<b>{seconds}s</b>{/if}
     {/if}
   </header>
@@ -163,8 +182,18 @@
     font-variant-numeric: tabular-nums;
   }
 
-  header b {
+  header button {
+    min-height: 48px;
     margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  header b {
     font-size: 20px;
     font-weight: 800;
   }
