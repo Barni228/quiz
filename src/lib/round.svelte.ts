@@ -45,12 +45,14 @@ export class Round {
     return Math.max(0, Math.round(((this.#end ?? now) - this.#start) / 1000));
   }
 
-  /** Takes a character, "Backspace", "Enter", or a whole answer from a pad button. */
+  /** Takes a character, "Backspace", "Clear", "Enter", or a whole answer from a pad button. */
   press(key: string, tapped = false): void {
     if (!this.current) return;
 
     if (key === "Backspace") {
       this.typed = this.typed.slice(0, -1);
+    } else if (key === "Clear") {
+      this.typed = "";
     } else if (key === "Enter") {
       if (this.typed) this.#submit();
     } else if (tapped && this.quiz.tapSubmits) {
@@ -59,13 +61,21 @@ export class Round {
     } else if (this.typed.length < MAX_TYPED) {
       this.typed += key;
       this.covered = this.quiz.hidePrompt ?? false;
-      if (this.quiz.submit === "key" || this.#isCorrect()) this.#submit();
+      if (this.quiz.submit === "key" || this.#isCorrect() || this.#isChoice()) this.#submit();
     }
   }
 
   #isCorrect(): boolean {
+    return this.#typedOneOf(this.current!.answers);
+  }
+
+  #isChoice(): boolean {
+    return this.#typedOneOf(this.quiz.choices ?? []);
+  }
+
+  #typedOneOf(answers: string[]): boolean {
     const typed = this.typed.toLowerCase();
-    return this.current!.answers.some((answer) => answer.toLowerCase() === typed);
+    return answers.some((answer) => answer.toLowerCase() === typed);
   }
 
   #submit(): void {

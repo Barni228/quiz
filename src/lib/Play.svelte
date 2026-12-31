@@ -73,7 +73,14 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) {
+      // these delete a word or the whole line, and here that is everything typed
+      if (e.key === "Backspace" && round.current) {
+        e.preventDefault();
+        press("Clear");
+      }
+      return;
+    }
     if (e.key === "Escape") return toMenu();
     // let a focused link or button handle its own Enter
     if (e.key === "Enter" && (e.target as Element).closest("a, button")) return;

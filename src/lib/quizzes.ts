@@ -22,6 +22,8 @@ export interface Quiz {
    * "match": keep typing until it is right, or press Enter to give up on it.
    */
   submit: "key" | "match";
+  /** Typing any of these in full submits it, even when it is wrong. */
+  choices?: string[];
   /** Each pad button is a whole answer, so tapping one submits it. */
   tapSubmits?: boolean;
   /** Hide the prompt as soon as the first key is pressed. */
@@ -134,6 +136,7 @@ export const quizzes: Quiz[] = [
     pad: "months",
     hint: "Type the month",
     submit: "match",
+    choices: MONTHS,
     tapSubmits: true,
     questions: () => MONTHS.map((month, i) => ({ prompt: `${i + 1}`, answers: [month] })),
   },
