@@ -22,9 +22,9 @@ export interface Quiz {
    * "match": keep typing until it is right, or press Enter to give up on it.
    */
   submit: "key" | "match";
-  /** Typing any of these in full submits it, even when it is wrong. */
+  /** The first 3 letters of any of these submit it, right or wrong. Typing the rest is fine too. */
   choices?: string[];
-  /** Each pad button is a whole answer, so tapping one submits it. */
+  /** On the pad, a tap that can no longer lead to a right answer is submitted as wrong. */
   tapSubmits?: boolean;
   /** Hide the prompt as soon as the first key is pressed. */
   hidePrompt?: boolean;
@@ -33,7 +33,7 @@ export interface Quiz {
 
 export const ALPHABET = [..."abcdefghijklmnopqrstuvwxyz"];
 
-export const MONTHS = [
+const MONTHS = [
   "January",
   "February",
   "March",
@@ -55,7 +55,7 @@ const MORSE =
   );
 
 /** The major system: the sounds for each digit, 0 to 9. */
-export const SOUNDS = [
+const SOUNDS = [
   ["S", "Z"],
   ["T", "D"],
   ["N"],
@@ -134,10 +134,9 @@ export const quizzes: Quiz[] = [
     group: "months",
     target: 36,
     pad: "months",
-    hint: "Type the month",
+    hint: "Type the month, 3 letters are enough",
     submit: "match",
     choices: MONTHS,
-    tapSubmits: true,
     questions: () => MONTHS.map((month, i) => ({ prompt: `${i + 1}`, answers: [month] })),
   },
   {

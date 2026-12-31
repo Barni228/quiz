@@ -6,6 +6,8 @@ export interface Answered {
 }
 
 const MAX_TYPED = 12;
+/** How much of a choice is enough to submit it. */
+const CHOICE_LETTERS = 3;
 
 function shuffle<T>(items: T[]): T[] {
   for (let i = items.length - 1; i > 0; i--) {
@@ -20,6 +22,11 @@ export class Round {
   readonly quiz: Quiz;
   readonly questions: Question[];
   readonly #start = performance.now();
+  /** What is left of a choice that was submitted early, and what was typed since. */
+  #rest = "";
+  #sinceSubmit = "";
+  /** The last letter typed fits neither the rest nor a new answer. */
+  #stray = false;
   #end = $state<number>();
 
   typed = $state("");
@@ -37,6 +44,11 @@ export class Round {
     return this.questions[this.answered.length];
   }
 
+  /** How many letters of the last answer someone may still be typing. */
+  get lettersLeft(): number {
+    return this.#rest.length;
+  }
+
   get score(): number {
     return this.answered.filter((a) => a.correct).length;
   }
@@ -45,7 +57,7 @@ export class Round {
     return Math.max(0, Math.round(((this.#end ?? now) - this.#start) / 1000));
   }
 
-  /** Takes a character, "Backspace", "Clear", "Enter", or a whole answer from a pad button. */
+  /** Takes a character, "Backspace", "Clear" or "Enter". */
   press(key: string, tapped = false): void {
     if (!this.current) return;
 
@@ -54,34 +66,84 @@ export class Round {
     } else if (key === "Clear") {
       this.typed = "";
     } else if (key === "Enter") {
-      if (this.typed) this.#submit();
-    } else if (tapped && this.quiz.tapSubmits) {
-      this.typed = key;
-      this.#submit();
+      if (this.typed || this.#stray) this.#submit();
     } else if (this.typed.length < MAX_TYPED) {
-      this.typed += key;
+      const text = this.#rest ? this.#skipRest(key) : key;
+      if (!text) return;
+
+      this.typed += text;
       this.covered = this.quiz.hidePrompt ?? false;
-      if (this.quiz.submit === "key" || this.#isCorrect() || this.#isChoice()) this.#submit();
+      const choice = this.#findChoice();
+      const deadEnd = tapped && this.quiz.tapSubmits && !this.#canBecomeCorrect();
+      if (choice) {
+        this.typed = choice;
+        this.#submit();
+        this.#rest = choice.slice(CHOICE_LETTERS).toLowerCase();
+      } else if (this.quiz.submit === "key" || this.#isCorrect() || deadEnd) {
+        this.#submit();
+      }
     }
   }
 
+  /**
+   * "jan" is enough for January, but people may go on to type "uary". Those letters
+   * must not end up in the next answer, so this returns only what belongs to it.
+   */
+  #skipRest(key: string): string {
+    const letter = key.toLowerCase();
+    this.#sinceSubmit += letter;
+
+    if (letter === this.#rest[0]) {
+      this.#rest = this.#rest.slice(1);
+      this.#stray = false;
+      return "";
+    }
+
+    // The next answer has started. It can include letters that were skipped: after
+    // "oct", the o of another "oct" looks like the o of "ober" until the c.
+    for (let i = 0; i < this.#sinceSubmit.length; i++) {
+      const start = this.#sinceSubmit.slice(i);
+      if (this.#choicesStartingWith(start).length > 0) {
+        this.#rest = "";
+        this.#stray = false;
+        return start;
+      }
+    }
+
+    // A typo in the rest, like "febuary": carry on after it
+    this.#stray = !this.#rest.includes(letter);
+    this.#rest = this.#rest.slice(this.#rest.indexOf(letter) + 1);
+    return "";
+  }
+
+  #choicesStartingWith(start: string): string[] {
+    const choices = this.quiz.choices ?? [];
+    return choices.filter((choice) => choice.toLowerCase().startsWith(start.toLowerCase()));
+  }
+
+  #findChoice(): string | undefined {
+    if (this.typed.length < CHOICE_LETTERS) return;
+    return this.#choicesStartingWith(this.typed)[0];
+  }
+
   #isCorrect(): boolean {
-    return this.#typedOneOf(this.current!.answers);
-  }
-
-  #isChoice(): boolean {
-    return this.#typedOneOf(this.quiz.choices ?? []);
-  }
-
-  #typedOneOf(answers: string[]): boolean {
     const typed = this.typed.toLowerCase();
-    return answers.some((answer) => answer.toLowerCase() === typed);
+    return this.current!.answers.some((answer) => answer.toLowerCase() === typed);
+  }
+
+  /** Whether typing more could still make it right, like S on the way to SH. */
+  #canBecomeCorrect(): boolean {
+    const typed = this.typed.toLowerCase();
+    return this.current!.answers.some((answer) => answer.toLowerCase().startsWith(typed));
   }
 
   #submit(): void {
     this.answered = [...this.answered, { question: this.current!, correct: this.#isCorrect() }];
     this.typed = "";
     this.covered = false;
+    this.#rest = "";
+    this.#sinceSubmit = "";
+    this.#stray = false;
     if (!this.current) this.#end = performance.now();
   }
 }

@@ -1,6 +1,6 @@
 <script lang="ts">
   import Glyphs from "./Glyphs.svelte";
-  import { MONTHS, SOUNDS, type PadKind, type Quiz } from "./quizzes";
+  import type { PadKind, Quiz } from "./quizzes";
 
   let { quiz, onpress }: { quiz: Quiz; onpress: (key: string) => void } = $props();
 
@@ -28,8 +28,8 @@
       [".", "-"],
       ["Backspace", "Enter"],
     ],
-    months: chunk(MONTHS, 3),
-    sounds: chunk(SOUNDS.flat(), 6),
+    months: [[..."qwertyuiop"], [..."asdfghjkl"], ["Enter", ..."zxcvbnm", "Backspace"]],
+    sounds: [[..."QWERTYUIOP"], [..."ASDFGHJKL"], [..."ZXCVBNM", "Backspace"]],
   };
 
   // With one-key answers there is nothing to delete or confirm
@@ -42,7 +42,7 @@
   function label(key: string): string {
     if (key === "<") return "< smaller";
     if (key === ">") return "> bigger";
-    return EDIT_LABELS[key] ?? (quiz.pad === "months" ? key.slice(0, 3) : key);
+    return EDIT_LABELS[key] ?? key;
   }
 </script>
 
@@ -111,14 +111,25 @@
   }
 
   /* like a phone keyboard: 10, 9 and 7 keys of the same width */
-  .letters .row:nth-child(2) {
+  :is(.letters, .months, .sounds) .row:nth-child(2) {
     padding-inline: 5%;
   }
-  .letters .row:nth-child(3) {
+  :is(.letters, .months, .sounds) .row:nth-child(3) {
     padding-inline: 15%;
   }
-  .letters button {
+  :is(.letters, .months, .sounds) button {
     font-size: 21px;
+  }
+
+  /* delete and enter fill the corners, delete where phones have it */
+  .months .row:nth-child(3) {
+    padding-inline: 0;
+  }
+  .sounds .row:nth-child(3) {
+    padding-right: 0;
+  }
+  :is(.months, .sounds) .edit {
+    flex-grow: 1.5;
   }
 
   .compare button {

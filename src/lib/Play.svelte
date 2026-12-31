@@ -16,7 +16,8 @@
   // svelte-ignore state_referenced_locally (App makes a new Play for each quiz)
   let round = $state.raw(new Round(quiz));
   let now = $state(performance.now());
-  let finishedAt = 0;
+  let lastQuizInput = 0;
+  let lettersLeft = 0;
 
   const seconds = $derived(round.secondsAt(now));
   const next = $derived(quizzes[quizzes.indexOf(quiz) + 1]);
@@ -34,10 +35,20 @@
 
   function press(key: string, tapped = false) {
     round.press(key, tapped);
-    if (!round.current) finishedAt = performance.now();
+    if (!round.current) {
+      lastQuizInput = performance.now();
+      lettersLeft = round.lettersLeft;
+    }
   }
 
-  const tooSoon = () => performance.now() - finishedAt < RESULTS_DELAY;
+  const tooSoon = () => performance.now() - lastQuizInput < RESULTS_DELAY;
+
+  /** Someone still typing the end of the last answer keeps the buttons waiting. */
+  function extendDelay() {
+    if (round.current || lettersLeft === 0 || !tooSoon()) return;
+    lettersLeft--;
+    lastQuizInput = performance.now();
+  }
 
   function again() {
     if (tooSoon()) return;
@@ -86,6 +97,7 @@
     if (e.key === "Enter" && (e.target as Element).closest("a, button")) return;
 
     if (!round.current) {
+      extendDelay();
       if (e.repeat) return;
       if (e.key === "Enter") again();
       else if (e.key.toLowerCase() === "n") toNext();
@@ -100,7 +112,7 @@
   }
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} onpointerdown={extendDelay} />
 
 <main class={{ over: !round.current }}>
   <header>
