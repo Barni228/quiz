@@ -20,13 +20,14 @@
     );
   }
 
+  // Delete is always bottom right, like on phone keyboards
   const LAYOUTS: Record<PadKind, string[][]> = {
-    digits: [...chunk([..."123456789"], 3), ["Backspace", "0", "Enter"]],
+    digits: [...chunk([..."123456789"], 3), ["Enter", "0", "Backspace"]],
     letters: [[..."qwertyuiop"], [..."asdfghjkl"], [..."zxcvbnm"]],
     compare: [["<", ">"]],
     morse: [
       [".", "-"],
-      ["Backspace", "Enter"],
+      ["Enter", "Backspace"],
     ],
     months: [[..."qwertyuiop"], [..."asdfghjkl"], ["Enter", ..."zxcvbnm", "Backspace"]],
     sounds: [[..."QWERTYUIOP"], [..."ASDFGHJKL"], [..."ZXCVBNM", "Backspace"]],
@@ -121,7 +122,7 @@
     font-size: 21px;
   }
 
-  /* delete and enter fill the corners, delete where phones have it */
+  /* delete and enter fill the corners */
   .months .row:nth-child(3) {
     padding-inline: 0;
   }
