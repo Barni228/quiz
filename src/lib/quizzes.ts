@@ -1,3 +1,4 @@
+import { TO_MORSE } from "./morse";
 import { settings } from "./preferences.svelte";
 
 export type Group = "letters" | "months" | "morse" | "major";
@@ -54,10 +55,7 @@ const MONTHS = [
 ];
 
 /** Morse code for a to z, in order. */
-const MORSE =
-  ".- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..".split(
-    " ",
-  );
+const MORSE = ALPHABET.map((letter) => TO_MORSE.get(letter)!);
 
 /** The major system: the sounds for each digit, 0 to 9. */
 const SOUNDS = [

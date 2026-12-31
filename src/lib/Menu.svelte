@@ -1,12 +1,15 @@
 <script lang="ts">
   import { ALPHABET, quizzes } from "./quizzes";
+  import { tools } from "./tools";
 
-  // a opens the first quiz, b the second, and so on
+  // a opens the first quiz, b the second, and so on, then the tools
+  const pages = [...quizzes, ...tools];
+
   function onkeydown(e: KeyboardEvent) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     const key = e.key.toLowerCase();
-    const quiz = quizzes[ALPHABET.indexOf(key)];
-    if (quiz) location.hash = quiz.id;
+    const page = pages[ALPHABET.indexOf(key)];
+    if (page) location.hash = page.id;
     else if (key === "s") location.hash = "settings";
   }
 </script>
@@ -19,13 +22,23 @@
     <a href="#settings" aria-keyshortcuts="s">Settings</a>
     <kbd aria-hidden="true">s</kbd>
   </header>
-  <ul>
+  <ul aria-label="Quizzes">
     {#each quizzes as quiz, i (quiz.id)}
       <li data-group={quiz.group}>
         <a href="#{quiz.id}" aria-keyshortcuts={ALPHABET[i]}>
           <kbd aria-hidden="true">{ALPHABET[i]}</kbd>
           <span>{quiz.name}</span>
           <small>{quiz.target}s</small>
+        </a>
+      </li>
+    {/each}
+  </ul>
+  <ul class="tools" aria-label="Tools">
+    {#each tools as tool, i (tool.id)}
+      <li>
+        <a href="#{tool.id}" aria-keyshortcuts={ALPHABET[quizzes.length + i]}>
+          <kbd aria-hidden="true">{ALPHABET[quizzes.length + i]}</kbd>
+          <span>{tool.name}</span>
         </a>
       </li>
     {/each}
@@ -61,8 +74,9 @@
     line-height: 1.1;
   }
 
+  /* the same height for every row, in both lists */
   ul {
-    flex: 1;
+    flex: 10;
     display: flex;
     flex-direction: column;
     list-style: none;
@@ -73,13 +87,17 @@
   li {
     flex: 1;
     display: flex;
-    min-height: 52px;
+    min-height: 48px;
     background: var(--bg);
     color: var(--ink);
   }
 
+  .tools {
+    flex: 2;
+  }
+
   /* fill the strip behind the home indicator */
-  li:last-child {
+  .tools li:last-child {
     padding-bottom: env(safe-area-inset-bottom);
   }
 
