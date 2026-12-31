@@ -1,4 +1,3 @@
-import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 import { mount } from "svelte";
 import "./app.css";
 import App from "./App.svelte";
